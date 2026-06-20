@@ -1,0 +1,38 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  translator:
+    name: Translator unit tests (no server)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - run: bundle exec rspec spec/n1ql_translator_spec.rb
+
+  contract:
+    name: Adapter contract (live Couchbase)
+    runs-on: ubuntu-latest
+    services:
+      couchbase:
+        image: couchbase:community
+        ports:
+          - 8091-8096:8091-8096
+          - 11210:11210
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      # Initialise a single-node cluster + bucket. See script for details.
+      - name: Provision Couchbase
+        run: bash bin/ci_provision_couchbase.sh
+      - name: Contract suite
+        env:
+          COUCHBASE_URL: couchbase://Administrator:password@localhost/simply_couch_test
+        run: bundle exec rspec spec/couchbase_adapter_spec.rb
