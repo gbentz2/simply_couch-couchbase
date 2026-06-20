@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'simply_couch/adapters/couchbase' # resolve the constant for `describe`
 
 # Proves the Couchbase backend satisfies the same contract as the couchrest
 # backend, using the shared examples shipped with simply_couch. Tagged :couchbase
